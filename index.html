@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BarDUCK — Hookah Lounge Bar & Karaoke | Praha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --gold-dark: #8a6a1f;
+    --black: #080808;
+    --dark: #0f0f0f;
+    --dark2: #161616;
+    --dark3: #1e1e1e;
+    --smoke: #2a2a2a;
+    --text: #e8e0d0;
+    --text-dim: #8a8070;
+    --red-accent: #c0392b;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    background: var(--gold);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: transform 0.1s, width 0.3s, height 0.3s, opacity 0.3s;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 40px; height: 40px;
+    border: 1px solid rgba(201,168,76,0.5);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: transform 0.18s ease, width 0.3s, height 0.3s;
+  }
+  .cursor.hover { width: 20px; height: 20px; }
+  .cursor-ring.hover { width: 60px; height: 60px; border-color: var(--gold); }
+
+  /* LOADER */
+  #loader {
+    position: fixed;
+    inset: 0;
+    background: var(--black);
+    z-index: 10000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    transition: opacity 0.8s ease, visibility 0.8s;
+  }
+  #loader.hidden { opacity: 0; visibility: hidden; }
+
+  .loader-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(60px, 12vw, 120px);
+    letter-spacing: 0.15em;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--gold);
+    animation: loaderReveal 1.6s ease forwards;
+    opacity: 0;
+  }
+  @keyframes loaderReveal {
+    0% { opacity: 0; transform: scale(1.3) translateY(30px); filter: blur(20px); }
+    60% { opacity: 1; filter: blur(0); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .loader-bar {
+    width: 200px;
+    height: 2px;
+    background: var(--smoke);
+    overflow: hidden;
+    border-radius: 2px;
+  }
+  .loader-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold-dark), var(--gold), var(--gold-light));
+    width: 0%;
+    animation: loaderFill 2s ease forwards 0.4s;
+  }
+  @keyframes loaderFill {
+    to { width: 100%; }
+  }
+
+  .loader-sub {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    animation: fadeUp 1s ease forwards 0.6s;
+    opacity: 0;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.35;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 500;
+    padding: 0 40px;
+    height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background 0.4s, backdrop-filter 0.4s;
+  }
+  nav.scrolled {
+    background: rgba(8,8,8,0.92);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(201,168,76,0.12);
+  }
+
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 0.15em;
+    color: var(--gold);
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--text); }
+
+  .nav-links {
+    display: flex;
+    gap: 32px;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--text-dim);
+    text-decoration: none;
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    transition: color 0.3s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; left: 0; right: 0;
+    height: 1px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-links a:hover::after { transform: scaleX(1); }
+
+  /* LANG SWITCHER */
+  .lang-switcher {
+    display: flex;
+    gap: 6px;
+  }
+  .lang-btn {
+    background: none;
+    border: 1px solid transparent;
+    color: var(--text-dim);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    padding: 4px 8px;
+    cursor: none;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.3s;
+    border-radius: 2px;
+  }
+  .lang-btn:hover, .lang-btn.active {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  /* HAMBURGER */
+  .hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: none;
+    padding: 8px;
+  }
+  .hamburger span {
+    display: block;
+    width: 24px; height: 2px;
+    background: var(--gold);
+    transition: all 0.3s;
+  }
+  .hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+  .hamburger.open span:nth-child(2) { opacity: 0; }
+  .hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+
+  /* MOBILE MENU */
+  .mobile-menu {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: var(--black);
+    z-index: 490;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 32px;
+    transform: translateX(100%);
+    transition: transform 0.5s cubic-bezier(0.77, 0, 0.175, 1);
+  }
+  .mobile-menu.open { transform: translateX(0); }
+  .mobile-menu a {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 48px;
+    letter-spacing: 0.1em;
+    color: var(--text);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .mobile-menu a:hover { color: var(--gold); }
+
+  /* HERO */
+  #hero {
+    height: 100vh;
+    min-height: 600px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 50%, rgba(201,168,76,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 80% 30%, rgba(192,57,43,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 100% 100% at 50% 100%, rgba(201,168,76,0.04) 0%, transparent 50%),
+      var(--black);
+  }
+
+  /* Animated smoke particles */
+  .smoke-container {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+  .smoke {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,168,76,0.06) 0%, transparent 70%);
+    animation: smokeDrift linear infinite;
+    filter: blur(30px);
+  }
+  @keyframes smokeDrift {
+    0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 0.6; }
+    100% { transform: translateY(-20vh) scale(1.5); opacity: 0; }
+  }
+
+  .hero-content {
+    position: relative;
+    text-align: center;
+    z-index: 10;
+    padding: 0 20px;
+  }
+
+  .hero-tag {
+    font-size: 11px;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 24px;
+    display: block;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeUp 0.8s ease forwards 2.4s;
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(80px, 16vw, 200px);
+    line-height: 0.85;
+    letter-spacing: 0.05em;
+    opacity: 0;
+    animation: heroTitleIn 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards 2.6s;
+  }
+  @keyframes heroTitleIn {
+    from { opacity: 0; transform: translateY(60px) scale(0.9); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .hero-title .line1 {
+    display: block;
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgba(201,168,76,0.7);
+  }
+  .hero-title .line2 {
+    display: block;
+    background: linear-gradient(135deg, var(--gold-dark), var(--gold), var(--gold-light), var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    background-size: 200% 200%;
+    animation: gradientShift 4s ease infinite 3.8s;
+  }
+  @keyframes gradientShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+
+  .hero-subtitle {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(14px, 2vw, 20px);
+    color: var(--text-dim);
+    margin-top: 24px;
+    letter-spacing: 0.05em;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 3.2s;
+  }
+
+  .hero-divider {
+    width: 60px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 28px auto;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 3.4s;
+  }
+
+  .hero-meta {
+    display: flex;
+    gap: 32px;
+    justify-content: center;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 3.6s;
+  }
+  .hero-meta-item {
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .hero-meta-item::before {
+    content: '';
+    width: 20px; height: 1px;
+    background: var(--gold);
+  }
+
+  .scroll-indicator {
+    position: absolute;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 4s;
+  }
+  .scroll-indicator span {
+    font-size: 9px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+  .scroll-line {
+    width: 1px;
+    height: 50px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollPulse 2s ease infinite;
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 1; }
+  }
+
+  /* FLOATING ORBS */
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    filter: blur(60px);
+    animation: orbFloat ease-in-out infinite;
+  }
+  @keyframes orbFloat {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(30px, -40px) scale(1.1); }
+    66% { transform: translate(-20px, 20px) scale(0.9); }
+  }
+
+  /* SECTIONS */
+  section { position: relative; overflow: hidden; }
+
+  .section-label {
+    font-size: 10px;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--gold);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    max-width: 60px;
+    height: 1px;
+    background: var(--gold);
+    opacity: 0.5;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(48px, 8vw, 90px);
+    line-height: 0.9;
+    letter-spacing: 0.03em;
+  }
+
+  /* ABOUT */
+  #about {
+    padding: 140px 40px;
+    background: var(--dark);
+  }
+  .about-grid {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+  .about-text p {
+    color: var(--text-dim);
+    line-height: 1.9;
+    font-size: 15px;
+    margin-top: 20px;
+  }
+  .about-visual {
+    position: relative;
+  }
+  .about-card-big {
+    background: linear-gradient(135deg, var(--dark2), var(--dark3));
+    border: 1px solid rgba(201,168,76,0.15);
+    border-radius: 4px;
+    padding: 60px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .about-card-big::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: conic-gradient(from 0deg, transparent, rgba(201,168,76,0.05), transparent 60%);
+    animation: rotateSlow 12s linear infinite;
+  }
+  @keyframes rotateSlow {
+    to { transform: rotate(360deg); }
+  }
+  .about-card-big .big-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 120px;
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(201,168,76,0.3);
+    position: relative;
+  }
+  .about-card-big .big-label {
+    font-size: 11px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gold);
+    position: relative;
+  }
+  .about-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .stat-item {
+    background: var(--dark2);
+    border: 1px solid rgba(201,168,76,0.1);
+    border-radius: 4px;
+    padding: 24px 20px;
+    text-align: center;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .stat-item:hover {
+    border-color: var(--gold);
+    transform: translateY(-4px);
+  }
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .stat-desc {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-top: 6px;
+  }
+
+  /* ADVANTAGES */
+  #advantages {
+    padding: 140px 40px;
+    background: var(--black);
+  }
+  .adv-header {
+    max-width: 1200px;
+    margin: 0 auto 80px;
+  }
+  .adv-grid {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+  .adv-card {
+    background: var(--dark2);
+    padding: 48px 36px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    cursor: none;
+  }
+  .adv-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(201,168,76,0.08), transparent);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .adv-card:hover { transform: translateY(-8px); }
+  .adv-card:hover::before { opacity: 1; }
+
+  .adv-card .adv-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 72px;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(201,168,76,0.2);
+    line-height: 1;
+    margin-bottom: 16px;
+    transition: color 0.3s, -webkit-text-stroke 0.3s;
+  }
+  .adv-card:hover .adv-num {
+    color: rgba(201,168,76,0.15);
+    -webkit-text-stroke: 1px rgba(201,168,76,0.4);
+  }
+  .adv-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: var(--text);
+    margin-bottom: 14px;
+  }
+  .adv-card p {
+    font-size: 14px;
+    color: var(--text-dim);
+    line-height: 1.7;
+  }
+  .adv-card .adv-line {
+    width: 32px; height: 2px;
+    background: var(--gold);
+    margin-bottom: 20px;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s 0.1s;
+  }
+  .adv-card:hover .adv-line { transform: scaleX(1); }
+
+  /* SERVICES */
+  #services {
+    padding: 140px 40px;
+    background: var(--dark);
+  }
+  .services-header {
+    max-width: 1200px;
+    margin: 0 auto 80px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 40px;
+    flex-wrap: wrap;
+  }
+  .services-desc {
+    max-width: 400px;
+    color: var(--text-dim);
+    font-size: 14px;
+    line-height: 1.8;
+  }
+  .services-grid {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+  }
+  .service-card {
+    background: var(--dark2);
+    border: 1px solid rgba(201,168,76,0.08);
+    border-radius: 6px;
+    padding: 48px 40px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    cursor: none;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .service-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    height: 2px; width: 0;
+    background: linear-gradient(90deg, var(--gold-dark), var(--gold));
+    transition: width 0.5s ease;
+  }
+  .service-card:hover { border-color: rgba(201,168,76,0.3); transform: translateY(-6px); }
+  .service-card:hover::after { width: 100%; }
+
+  .service-icon {
+    width: 60px; height: 60px;
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    transition: all 0.3s;
+  }
+  .service-card:hover .service-icon {
+    background: rgba(201,168,76,0.1);
+    border-color: var(--gold);
+  }
+  .service-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    color: var(--text);
+  }
+  .service-card p {
+    font-size: 14px;
+    color: var(--text-dim);
+    line-height: 1.7;
+    flex: 1;
+  }
+  .service-tag {
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .service-tag::before { content: '→'; }
+
+  /* ASSORTMENT / MENU */
+  #menu {
+    padding: 140px 40px;
+    background: var(--black);
+  }
+  .menu-header {
+    max-width: 1200px;
+    margin: 0 auto 80px;
+  }
+  .menu-tabs {
+    display: flex;
+    gap: 0;
+    max-width: 1200px;
+    margin: 0 auto 48px;
+    border-bottom: 1px solid rgba(201,168,76,0.15);
+  }
+  .menu-tab {
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    padding: 16px 28px;
+    cursor: none;
+    position: relative;
+    transition: color 0.3s;
+  }
+  .menu-tab::after {
+    content: '';
+    position: absolute;
+    bottom: -1px; left: 0; right: 0;
+    height: 2px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transition: transform 0.3s;
+  }
+  .menu-tab:hover { color: var(--text); }
+  .menu-tab.active { color: var(--gold); }
+  .menu-tab.active::after { transform: scaleX(1); }
+
+  .menu-panel { display: none; }
+  .menu-panel.active { display: block; }
+
+  .menu-items {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .menu-item {
+    background: var(--dark2);
+    border: 1px solid rgba(201,168,76,0.06);
+    border-radius: 4px;
+    padding: 28px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    transition: all 0.35s ease;
+    cursor: none;
+  }
+  .menu-item:hover {
+    border-color: rgba(201,168,76,0.25);
+    background: var(--dark3);
+    transform: translateX(4px);
+  }
+  .menu-item-info { flex: 1; }
+  .menu-item-name {
+    font-size: 15px;
+    color: var(--text);
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+  .menu-item-desc {
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+  .menu-item-price {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    color: var(--gold);
+    white-space: nowrap;
+    letter-spacing: 0.05em;
+  }
+
+  /* EVENTS STRIP */
+  #events {
+    padding: 80px 40px;
+    background: linear-gradient(135deg, var(--dark2), var(--dark3));
+    border-top: 1px solid rgba(201,168,76,0.1);
+    border-bottom: 1px solid rgba(201,168,76,0.1);
+    overflow: hidden;
+  }
+  .events-marquee-wrap {
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
+  }
+  .events-marquee {
+    display: flex;
+    gap: 60px;
+    white-space: nowrap;
+    animation: marquee 20s linear infinite;
+    width: max-content;
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  .events-marquee-item {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(32px, 5vw, 56px);
+    letter-spacing: 0.1em;
+    display: inline-flex;
+    align-items: center;
+    gap: 40px;
+    color: rgba(201,168,76,0.25);
+  }
+  .events-marquee-item .dot {
+    width: 8px; height: 8px;
+    background: var(--gold);
+    border-radius: 50%;
+    opacity: 0.6;
+    flex-shrink: 0;
+  }
+
+  /* CONTACT */
+  #contact {
+    padding: 140px 40px;
+    background: var(--dark);
+  }
+  .contact-grid {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 80px;
+    align-items: start;
+  }
+  .contact-info { display: flex; flex-direction: column; gap: 32px; }
+  .contact-item { }
+  .contact-item-label {
+    font-size: 10px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+  .contact-item-value {
+    font-size: 15px;
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  .map-container {
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid rgba(201,168,76,0.15);
+    height: 420px;
+    position: relative;
+  }
+  .map-container iframe {
+    width: 100%; height: 100%;
+    border: none;
+    filter: grayscale(80%) invert(10%) sepia(20%) saturate(1.2);
+  }
+  .map-overlay {
+    position: absolute;
+    top: 16px; left: 16px;
+    background: rgba(8,8,8,0.9);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 4px;
+    padding: 12px 16px;
+  }
+  .map-overlay-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+  }
+  .map-overlay-addr {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+
+  /* HOURS TABLE */
+  .hours-grid {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 8px 20px;
+    margin-top: 8px;
+  }
+  .hours-day { font-size: 13px; color: var(--text-dim); }
+  .hours-time { font-size: 13px; color: var(--text); }
+  .hours-today { color: var(--gold); font-weight: 500; }
+
+  /* FOOTER */
+  footer {
+    background: var(--black);
+    border-top: 1px solid rgba(201,168,76,0.08);
+    padding: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: gap;
+    gap: 20px;
+  }
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 0.15em;
+    color: var(--gold);
+  }
+  .footer-copy {
+    font-size: 12px;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+  }
+  .footer-links { display: flex; gap: 24px; }
+  .footer-links a {
+    font-size: 11px;
+    color: var(--text-dim);
+    text-decoration: none;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    transition: color 0.3s;
+  }
+  .footer-links a:hover { color: var(--gold); }
+
+  /* SCROLL ANIMATIONS */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-left {
+    opacity: 0;
+    transform: translateX(-40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal-left.visible { opacity: 1; transform: translateX(0); }
+  .reveal-right {
+    opacity: 0;
+    transform: translateX(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal-right.visible { opacity: 1; transform: translateX(0); }
+
+  .stagger-1 { transition-delay: 0.1s; }
+  .stagger-2 { transition-delay: 0.2s; }
+  .stagger-3 { transition-delay: 0.3s; }
+  .stagger-4 { transition-delay: 0.4s; }
+  .stagger-5 { transition-delay: 0.5s; }
+  .stagger-6 { transition-delay: 0.6s; }
+
+  /* GOLD SEPARATOR */
+  .sep {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(201,168,76,0.3), transparent);
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 1024px) {
+    .adv-grid { grid-template-columns: repeat(2, 1fr); }
+    .menu-items { grid-template-columns: repeat(2, 1fr); }
+    .about-grid { grid-template-columns: 1fr; gap: 48px; }
+    .contact-grid { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 768px) {
+    nav { padding: 0 20px; }
+    .nav-links { display: none; }
+    .lang-switcher { display: none; }
+    .hamburger { display: flex; }
+    .mobile-menu { display: flex; }
+
+    #about, #advantages, #services, #menu, #contact { padding: 80px 20px; }
+    .adv-grid { grid-template-columns: 1fr; }
+    .services-grid { grid-template-columns: 1fr; }
+    .menu-items { grid-template-columns: 1fr; }
+    .services-header { flex-direction: column; align-items: flex-start; }
+    .menu-tabs { overflow-x: auto; }
+    footer { flex-direction: column; text-align: center; }
+    .hero-meta { flex-direction: column; gap: 16px; }
+    .map-container { height: 300px; }
+    .about-stats { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (max-width: 480px) {
+    .menu-tabs { gap: 0; }
+    .menu-tab { padding: 12px 16px; font-size: 10px; }
+    .adv-card, .service-card { padding: 32px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- CUSTOM CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-logo">BarDUCK</div>
+  <div class="loader-bar"><div class="loader-bar-fill"></div></div>
+  <div class="loader-sub" id="loaderSub">Hookah · Karaoke · Lounge · Praha</div>
+</div>
+
+<!-- NAVIGATION -->
+<nav id="nav">
+  <a href="#hero" class="nav-logo">Bar<span>DUCK</span></a>
+  <ul class="nav-links">
+    <li><a href="#about" class="nav-a" data-cs="O nás" data-en="About" data-de="Über uns" data-ru="О нас">O nás</a></li>
+    <li><a href="#advantages" class="nav-a" data-cs="Výhody" data-en="Advantages" data-de="Vorteile" data-ru="Преимущества">Výhody</a></li>
+    <li><a href="#services" class="nav-a" data-cs="Služby" data-en="Services" data-de="Dienste" data-ru="Услуги">Služby</a></li>
+    <li><a href="#menu" class="nav-a" data-cs="Menu" data-en="Menu" data-de="Menü" data-ru="Меню">Menu</a></li>
+    <li><a href="#contact" class="nav-a" data-cs="Kontakt" data-en="Contact" data-de="Kontakt" data-ru="Контакт">Kontakt</a></li>
+  </ul>
+  <div class="lang-switcher">
+    <button class="lang-btn active" data-lang="cs">CS</button>
+    <button class="lang-btn" data-lang="en">EN</button>
+    <button class="lang-btn" data-lang="de">DE</button>
+    <button class="lang-btn" data-lang="ru">RU</button>
+  </div>
+  <div class="hamburger" id="hamburger">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#about" class="mob-a" data-cs="O nás" data-en="About" data-de="Über uns" data-ru="О нас">O nás</a>
+  <a href="#advantages" class="mob-a" data-cs="Výhody" data-en="Advantages" data-de="Vorteile" data-ru="Преимущества">Výhody</a>
+  <a href="#services" class="mob-a" data-cs="Služby" data-en="Services" data-de="Dienste" data-ru="Услуги">Služby</a>
+  <a href="#menu" class="mob-a" data-cs="Menu" data-en="Menu" data-de="Menü" data-ru="Меню">Menu</a>
+  <a href="#contact" class="mob-a" data-cs="Kontakt" data-en="Contact" data-de="Kontakt" data-ru="Контакт">Kontakt</a>
+  <div class="lang-switcher" style="margin-top:20px">
+    <button class="lang-btn active" data-lang="cs">CS</button>
+    <button class="lang-btn" data-lang="en">EN</button>
+    <button class="lang-btn" data-lang="de">DE</button>
+    <button class="lang-btn" data-lang="ru">RU</button>
+  </div>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+
+  <!-- Orbs -->
+  <div class="orb" style="width:600px;height:600px;top:-10%;left:-15%;background:radial-gradient(circle,rgba(201,168,76,0.07),transparent 70%);animation-duration:18s;animation-delay:0s;"></div>
+  <div class="orb" style="width:400px;height:400px;bottom:-5%;right:-10%;background:radial-gradient(circle,rgba(192,57,43,0.07),transparent 70%);animation-duration:14s;animation-delay:-7s;"></div>
+  <div class="orb" style="width:300px;height:300px;top:40%;right:20%;background:radial-gradient(circle,rgba(201,168,76,0.05),transparent 70%);animation-duration:11s;animation-delay:-3s;"></div>
+
+  <!-- Smoke particles -->
+  <div class="smoke-container" id="smokeContainer"></div>
+
+  <div class="hero-content">
+    <span class="hero-tag" data-cs="Praha · Hookah Lounge · Karaoke Bar" data-en="Prague · Hookah Lounge · Karaoke Bar" data-de="Prag · Hookah Lounge · Karaoke Bar" data-ru="Прага · Hookah Lounge · Karaoke Bar">Praha · Hookah Lounge · Karaoke Bar</span>
+    <h1 class="hero-title">
+      <span class="line1">Bar</span>
+      <span class="line2">DUCK</span>
+    </h1>
+    <div class="hero-divider"></div>
+    <p class="hero-subtitle" data-cs="Kde každý večer se stává legendou" data-en="Where every evening becomes a legend" data-de="Wo jeder Abend zur Legende wird" data-ru="Где каждый вечер становится легендой">Kde každý večer se stává legendou</p>
+    <div class="hero-meta" style="margin-top:32px">
+      <div class="hero-meta-item" data-cs="Otevřeno denně" data-en="Open daily" data-de="Täglich geöffnet" data-ru="Открыто ежедневно">Otevřeno denně</div>
+      <div class="hero-meta-item">Praha 1</div>
+      <div class="hero-meta-item" data-cs="Hodnocení 4.6★" data-en="Rating 4.6★" data-de="Bewertung 4.6★" data-ru="Рейтинг 4.6★">Hodnocení 4.6★</div>
+    </div>
+  </div>
+
+  <div class="scroll-indicator">
+    <span data-cs="Posunout" data-en="Scroll" data-de="Scrollen" data-ru="Прокрутить">Posunout</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-grid">
+    <div class="about-text reveal-left">
+      <div class="section-label" data-cs="O nás" data-en="About us" data-de="Über uns" data-ru="О нас">O nás</div>
+      <h2 class="section-title" data-cs="Místo kde čas plyne jinak" data-en="A place where time flows differently" data-de="Ein Ort, wo die Zeit anders vergeht" data-ru="Место где время течёт иначе">Místo kde<br>čas plyne jinak</h2>
+      <p data-cs="BarDUCK je prémiový hookah lounge bar a karaoke centrum v srdci Prahy. Vytváříme výjimečnou atmosféru, kde se snoubí orientální klid vodní dýmky s euforií živého karaoke." data-en="BarDUCK is a premium hookah lounge bar and karaoke center in the heart of Prague. We create an exceptional atmosphere where the oriental calm of a hookah blends with the euphoria of live karaoke." data-de="BarDUCK ist eine Premium-Hookah-Lounge-Bar und ein Karaoke-Zentrum im Herzen von Prag. Wir schaffen eine außergewöhnliche Atmosphäre, in der orientalische Ruhe und Karaoke-Euphorie verschmelzen." data-ru="BarDUCK — это премиальный hookah lounge bar и karaoke-центр в сердце Праги. Мы создаём исключительную атмосферу, где восточный покой кальяна сочетается с эйфорией живого karaoke.">BarDUCK je prémiový hookah lounge bar a karaoke centrum v srdci Prahy. Vytváříme výjimečnou atmosféru, kde se snoubí orientální klid vodní dýmky s euforií živého karaoke.</p>
+      <p data-cs="Naši hosté hodnotí náš podnik 4,6 z 5 — díky vstřícnému personálu, dostupným cenám a nezapomenutelné atmosféře, která se těžko popisuje slovy." data-en="Our guests rate us 4.6 out of 5 — thanks to friendly staff, affordable prices and an unforgettable atmosphere that is hard to describe in words." data-de="Unsere Gäste bewerten uns mit 4,6 von 5 — dank freundlichem Personal, günstigen Preisen und einer unvergesslichen Atmosphäre." data-ru="Наши гости оценивают нас 4,6 из 5 — благодаря дружелюбному персоналу, доступным ценам и незабываемой атмосфере, которую трудно описать словами.">Naši hosté hodnotí náš podnik 4,6 z 5 — díky vstřícnému personálu, dostupným cenám a nezapomenutelné atmosféře, která se těžko popisuje slovy.</p>
+    </div>
+    <div class="about-visual reveal-right">
+      <div class="about-card-big">
+        <div class="big-num">4.6</div>
+        <div class="big-label" data-cs="Hodnocení na Google" data-en="Google Rating" data-de="Google Bewertung" data-ru="Рейтинг Google">Hodnocení na Google</div>
+      </div>
+      <div class="about-stats">
+        <div class="stat-item reveal stagger-1">
+          <div class="stat-num">124+</div>
+          <div class="stat-desc" data-cs="Recenzí" data-en="Reviews" data-de="Bewertungen" data-ru="Отзывов">Recenzí</div>
+        </div>
+        <div class="stat-item reveal stagger-2">
+          <div class="stat-num">100+</div>
+          <div class="stat-desc" data-cs="Chutí tabáku" data-en="Tobacco flavors" data-de="Tabakgeschmäcker" data-ru="Вкусов табака">Chutí tabáku</div>
+        </div>
+        <div class="stat-item reveal stagger-3">
+          <div class="stat-num">∞</div>
+          <div class="stat-desc" data-cs="Karaoke skladeb" data-en="Karaoke songs" data-de="Karaoke-Songs" data-ru="Karaoke песен">Karaoke skladeb</div>
+        </div>
+        <div class="stat-item reveal stagger-4">
+          <div class="stat-num">7/7</div>
+          <div class="stat-desc" data-cs="Otevřeno denně" data-en="Open every day" data-de="Jeden Tag geöffnet" data-ru="Открыто каждый день">Otevřeno denně</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="sep"></div>
+
+<!-- ADVANTAGES -->
+<section id="advantages">
+  <div class="adv-header reveal">
+    <div class="section-label" data-cs="Proč BarDUCK" data-en="Why BarDUCK" data-de="Warum BarDUCK" data-ru="Почему BarDUCK">Proč BarDUCK</div>
+    <h2 class="section-title" data-cs="Naše výhody" data-en="Our advantages" data-de="Unsere Vorteile" data-ru="Наши преимущества">Naše<br>výhody</h2>
+  </div>
+  <div class="adv-grid">
+    <div class="adv-card reveal stagger-1">
+      <div class="adv-num">01</div>
+      <div class="adv-line"></div>
+      <h3 data-cs="Prémiový hookah" data-en="Premium Hookah" data-de="Premium Hookah" data-ru="Премиальный кальян">Prémiový hookah</h3>
+      <p data-cs="Výběrové tabáky, profesionální příprava a pečlivě sestavené kombinace chutí pro nejlepší lounge zážitek." data-en="Premium tobacco, professional preparation, and carefully crafted flavour combinations for the ultimate lounge experience." data-de="Erstklassiger Tabak, professionelle Zubereitung und sorgfältig zusammengestellte Geschmackskombinationen." data-ru="Отборный табак, профессиональное приготовление и тщательно подобранные комбинации вкусов для лучшего lounge-опыта.">Výběrové tabáky, profesionální příprava a pečlivě sestavené kombinace chutí pro nejlepší lounge zážitek.</p>
+    </div>
+    <div class="adv-card reveal stagger-2">
+      <div class="adv-num">02</div>
+      <div class="adv-line"></div>
+      <h3 data-cs="Živé Karaoke" data-en="Live Karaoke" data-de="Live Karaoke" data-ru="Живое Karaoke">Živé Karaoke</h3>
+      <p data-cs="Tisíce skladeb v mnoha jazycích. Zpívejte naplno — naše karaoke je zážitek, ne jen aktivita." data-en="Thousands of songs in many languages. Sing your heart out — our karaoke is an experience, not just an activity." data-de="Tausende von Songs in vielen Sprachen. Singen Sie aus vollem Herzen." data-ru="Тысячи песен на многих языках. Пойте от души — наше karaoke — это опыт, а не просто активность.">Tisíce skladeb v mnoha jazycích. Zpívejte naplno — naše karaoke je zážitek, ne jen aktivita.</p>
+    </div>
+    <div class="adv-card reveal stagger-3">
+      <div class="adv-num">03</div>
+      <div class="adv-line"></div>
+      <h3 data-cs="Centrum Prahy" data-en="Central Prague" data-de="Zentrum von Prag" data-ru="Центр Праги">Centrum Prahy</h3>
+      <p data-cs="Perfektní dostupnost MHD. Tram i metro zastávky v bezprostřední blízkosti. Ideální start i cíl vašeho večera." data-en="Perfect public transport access. Tram and metro stops nearby. The ideal start or end to your evening." data-de="Perfekte ÖPNV-Anbindung. Straßenbahn- und U-Bahnhaltestellen in unmittelbarer Nähe." data-ru="Отличная транспортная доступность. Остановки трамвая и метро в непосредственной близости.">Perfektní dostupnost MHD. Tram i metro zastávky v bezprostřední blízkosti. Ideální start i cíl vašeho večera.</p>
+    </div>
+    <div class="adv-card reveal stagger-4">
+      <div class="adv-num">04</div>
+      <div class="adv-line"></div>
+      <h3 data-cs="Skvělý personál" data-en="Exceptional Staff" data-de="Ausgezeichnetes Personal" data-ru="Отличный персонал">Skvělý personál</h3>
+      <p data-cs="Náš tým je srdcem BarDUCK. Vstřícný, profesionální a vždy připravený udělat váš večer výjimečným." data-en="Our team is the heart of BarDUCK. Friendly, professional and always ready to make your evening exceptional." data-de="Unser Team ist das Herz des BarDUCK. Freundlich, professionell und immer bereit." data-ru="Наша команда — это сердце BarDUCK. Дружелюбная, профессиональная и всегда готовая сделать ваш вечер особенным.">Náš tým je srdcem BarDUCK. Vstřícný, profesionální a vždy připravený udělat váš večer výjimečným.</p>
+    </div>
+    <div class="adv-card reveal stagger-5">
+      <div class="adv-num">05</div>
+      <div class="adv-line"></div>
+      <h3 data-cs="Dostupné ceny" data-en="Affordable Prices" data-de="Günstige Preise" data-ru="Доступные цены">Dostupné ceny</h3>
+      <p data-cs="200–300 Kč na osobu. Skvělý zážitek nemusí bolet peněženku. Poměr cena–zážitek je naší prioritou." data-en="200–300 CZK per person. A great experience doesn't have to hurt your wallet. Price-to-experience ratio is our priority." data-de="200–300 CZK pro Person. Ein tolles Erlebnis muss nicht teuer sein." data-ru="200–300 CZK на человека. Отличный опыт не должен бить по кошельку. Соотношение цена–качество — наш приоритет.">200–300 Kč na osobu. Skvělý zážitek nemusí bolet peněženku. Poměr cena–zážitek je naší prioritou.</p>
+    </div>
+    <div class="adv-card reveal stagger-6">
+      <div class="adv-num">06</div>
+      <div class="adv-line"></div>
+      <h3 data-cs="Nezapomenutelná atmosféra" data-en="Unforgettable Atmosphere" data-de="Unvergessliche Atmosphäre" data-ru="Незабываемая атмосфера">Nezapomenutelná atmosféra</h3>
+      <p data-cs="Dimmed světla, dobré koktejly, dobří lidé. Atmosféra, na kterou se nezapomíná a ke které se vrací." data-en="Dimmed lights, good cocktails, good people. An atmosphere you won't forget and will keep coming back to." data-de="Gedämpftes Licht, gute Cocktails, gute Menschen. Eine Atmosphäre, die unvergesslich ist." data-ru="Приглушённый свет, хорошие коктейли, хорошие люди. Атмосфера, которую не забудешь и в которую возвращаешься.">Dimmed světla, dobré koktejly, dobří lidé. Atmosféra, na kterou se nezapomíná a ke které se vrací.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="services-header">
+    <div class="reveal">
+      <div class="section-label" data-cs="Naše služby" data-en="Our services" data-de="Unsere Dienste" data-ru="Наши услуги">Naše služby</div>
+      <h2 class="section-title" data-cs="Co nabízíme" data-en="What we offer" data-de="Was wir anbieten" data-ru="Что мы предлагаем">Co<br>nabízíme</h2>
+    </div>
+    <p class="services-desc reveal" data-cs="Každá naše služba je navržena tak, aby vytvořila nezapomenutelný zážitek — od první dýmky až po poslední píseň." data-en="Each of our services is designed to create an unforgettable experience — from the first puff to the last song." data-de="Jeder unserer Dienste ist darauf ausgelegt, ein unvergessliches Erlebnis zu schaffen — vom ersten Zug bis zum letzten Song." data-ru="Каждая наша услуга разработана для создания незабываемого опыта — от первой затяжки до последней песни.">Každá naše služba je navržena tak, aby vytvořila nezapomenutelný zážitek — od první dýmky až po poslední píseň.</p>
+  </div>
+
+  <div class="services-grid">
+    <div class="service-card reveal stagger-1">
+      <div class="service-icon">💨</div>
+      <h3 data-cs="Hookah Lounge" data-en="Hookah Lounge" data-de="Hookah Lounge" data-ru="Hookah Lounge">Hookah Lounge</h3>
+      <p data-cs="Prémiové vodní dýmky s výběrem z více než 100 příchutí. Orientální tabáky, ovoce, minty a exotické kombinace. Připravujeme každý hookah s péčí a precizností." data-en="Premium hookahs with a selection of over 100 flavours. Oriental tobaccos, fruit, mint and exotic combinations. Every hookah prepared with care and precision." data-de="Premium Hookahs mit über 100 Geschmacksrichtungen. Orientalische Tabake, Früchte, Minze und exotische Kombinationen. Jede Wasserpfeife mit Sorgfalt zubereitet." data-ru="Премиальные кальяны с выбором более 100 вкусов. Восточные табаки, фрукты, мята и экзотические сочетания. Каждый кальян приготовлен с заботой и точностью.">Prémiové vodní dýmky s výběrem z více než 100 příchutí. Orientální tabáky, ovoce, minty a exotické kombinace. Připravujeme každý hookah s péčí a precizností.</p>
+      <span class="service-tag" data-cs="Rezervovat" data-en="Reserve" data-de="Reservieren" data-ru="Забронировать">Rezervovat</span>
+    </div>
+    <div class="service-card reveal stagger-2">
+      <div class="service-icon">🎤</div>
+      <h3 data-cs="Karaoke" data-en="Karaoke" data-de="Karaoke" data-ru="Karaoke">Karaoke</h3>
+      <p data-cs="Karaoke každý večer s tisíci písniček ve všech jazycích — česky, anglicky, rusky, německy a mnohem více. Profesionální zvukový systém a přátelská atmosféra." data-en="Karaoke every evening with thousands of songs in all languages — Czech, English, Russian, German and much more. Professional sound system and friendly atmosphere." data-de="Karaoke jeden Abend mit Tausenden von Songs in allen Sprachen. Professionelles Soundsystem und freundliche Atmosphäre." data-ru="Karaoke каждый вечер с тысячами песен на всех языках — чешский, английский, русский, немецкий и многое другое. Профессиональная звуковая система и дружеская атмосфера.">Karaoke každý večer s tisíci písniček ve všech jazycích. Profesionální zvukový systém a přátelská atmosféra.</p>
+      <span class="service-tag" data-cs="Zpívat" data-en="Sing now" data-de="Jetzt singen" data-ru="Петь сейчас">Zpívat</span>
+    </div>
+    <div class="service-card reveal stagger-3">
+      <div class="service-icon">🍹</div>
+      <h3 data-cs="Koktejly & Bar" data-en="Cocktails & Bar" data-de="Cocktails & Bar" data-ru="Коктейли & Бар">Koktejly & Bar</h3>
+      <p data-cs="Originální koktejly tvořené s vášní. Klasiky i autorské kreace. Pivo, víno, nealko — vše v jednom místě. Ceny, které potěší." data-en="Original cocktails crafted with passion. Classics and signature creations. Beer, wine, soft drinks — all in one place. Prices that please." data-de="Originelle Cocktails mit Leidenschaft kreiert. Klassiker und Eigenkreationen. Bier, Wein, alkoholfrei — alles an einem Ort." data-ru="Оригинальные коктейли, сделанные с страстью. Классика и авторские творения. Пиво, вино, безалкогольные — всё в одном месте. Цены, которые радуют.">Originální koktejly tvořené s vášní. Klasiky i autorské kreace. Pivo, víno, nealko — vše v jednom místě. Ceny, které potěší.</p>
+      <span class="service-tag" data-cs="Menu" data-en="See menu" data-de="Menü ansehen" data-ru="Смотреть меню">Menu</span>
+    </div>
+    <div class="service-card reveal stagger-4">
+      <div class="service-icon">🎉</div>
+      <h3 data-cs="Soukromé akce" data-en="Private Events" data-de="Private Veranstaltungen" data-ru="Частные мероприятия">Soukromé akce</h3>
+      <p data-cs="Narozeniny, firemní večírky, rozlučky — postaráme se o vše. Stačí přivést přátele a my zařídíme zbytek. Kontaktujte nás pro individuální nabídku." data-en="Birthdays, corporate parties, stag parties — we'll take care of everything. Just bring your friends and we'll arrange the rest. Contact us for a personalised offer." data-de="Geburtstage, Firmenfeiern, Junggesellenabschiede — wir kümmern uns um alles. Kontaktieren Sie uns für ein individuelles Angebot." data-ru="Дни рождения, корпоративы, мальчишники — мы позаботимся обо всём. Просто приводите друзей, а мы организуем всё остальное. Свяжитесь с нами для индивидуального предложения.">Narozeniny, firemní večírky, rozlučky — postaráme se o vše. Stačí přivést přátele a my zařídíme zbytek.</p>
+      <span class="service-tag" data-cs="Kontaktovat" data-en="Contact us" data-de="Kontaktieren" data-ru="Связаться">Kontaktovat</span>
+    </div>
+  </div>
+</section>
+
+<!-- EVENTS MARQUEE -->
+<section id="events">
+  <div class="events-marquee-wrap">
+    <div class="events-marquee" id="marqueeTrack">
+      <div class="events-marquee-item"><span data-cs="HOOKAH LOUNGE" data-en="HOOKAH LOUNGE" data-de="HOOKAH LOUNGE" data-ru="HOOKAH LOUNGE">HOOKAH LOUNGE</span><div class="dot"></div></div>
+      <div class="events-marquee-item"><span data-cs="KARAOKE VEČER" data-en="KARAOKE NIGHT" data-de="KARAOKE NACHT" data-ru="KARAOKE ВЕЧЕР">KARAOKE VEČER</span><div class="dot"></div></div>
+      <div class="events-marquee-item"><span data-cs="KOKTEJLOVÝ BAR" data-en="COCKTAIL BAR" data-de="COCKTAILBAR" data-ru="КОКТЕЙЛЬНЫЙ БАР">KOKTEJLOVÝ BAR</span><div class="dot"></div></div>
+      <div class="events-marquee-item"><span data-cs="Praha 1" data-en="PRAGUE 1" data-de="PRAG 1" data-ru="ПРАГА 1">PRAHA 1</span><div class="dot"></div></div>
+      <div class="events-marquee-item"><span data-cs="SOUKROMÉ AKCE" data-en="PRIVATE EVENTS" data-de="PRIVATE EVENTS" data-ru="ЧАСТНЫЕ СОБЫТИЯ">SOUKROMÉ AKCE</span><div class="dot"></div></div>
+      <!-- duplicate for seamless loop -->
+      <div class="events-marquee-item"><span>HOOKAH LOUNGE</span><div class="dot"></div></div>
+      <div class="events-marquee-item"><span data-cs="KARAOKE VEČER" data-en="KARAOKE NIGHT" data-de="KARAOKE NACHT" data-ru="KARAOKE ВЕЧЕР">KARAOKE VEČER</span><div class="dot"></div></div>
+      <div class="events-marquee-item"><span data-cs="KOKTEJLOVÝ BAR" data-en="COCKTAIL BAR" data-de="COCKTAILBAR" data-ru="КОКТЕЙЛЬНЫЙ БАР">KOKTEJLOVÝ BAR</span><div class="dot"></div></div>
+      <div class="events-marquee-item"><span data-cs="PRAHA 1" data-en="PRAGUE 1" data-de="PRAG 1" data-ru="ПРАГА 1">PRAHA 1</span><div class="dot"></div></div>
+      <div class="events-marquee-item"><span data-cs="SOUKROMÉ AKCE" data-en="PRIVATE EVENTS" data-de="PRIVATE EVENTS" data-ru="ЧАСТНЫЕ СОБЫТИЯ">SOUKROMÉ AKCE</span><div class="dot"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- MENU / ASSORTMENT -->
+<section id="menu">
+  <div class="menu-header reveal">
+    <div class="section-label" data-cs="Sortiment" data-en="Assortment" data-de="Sortiment" data-ru="Ассортимент">Sortiment</div>
+    <h2 class="section-title" data-cs="Naše menu" data-en="Our menu" data-de="Unser Menü" data-ru="Наше меню">Naše<br>menu</h2>
+  </div>
+
+  <div class="menu-tabs">
+    <button class="menu-tab active" data-tab="hookah" data-cs="Hookah" data-en="Hookah" data-de="Hookah" data-ru="Кальяны">Hookah</button>
+    <button class="menu-tab" data-tab="cocktails" data-cs="Koktejly" data-en="Cocktails" data-de="Cocktails" data-ru="Коктейли">Koktejly</button>
+    <button class="menu-tab" data-tab="drinks" data-cs="Nápoje" data-en="Drinks" data-de="Getränke" data-ru="Напитки">Nápoje</button>
+    <button class="menu-tab" data-tab="food" data-cs="Jídlo" data-en="Food" data-de="Speisen" data-ru="Еда">Jídlo</button>
+  </div>
+
+  <div class="menu-panel active" id="panel-hookah">
+    <div class="menu-items">
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name" data-cs="Klasický ovocný mix" data-en="Classic Fruit Mix" data-de="Klassischer Fruchtmix" data-ru="Классический фруктовый микс">Klasický ovocný mix</div><div class="menu-item-desc" data-cs="Broskev, mango, maracuja" data-en="Peach, mango, passion fruit" data-de="Pfirsich, Mango, Maracuja" data-ru="Персик, манго, маракуйя">Broskev, mango, maracuja</div></div><div class="menu-item-price">250 Kč</div></div>
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name" data-cs="Mentolová svěžest" data-en="Mint Freshness" data-de="Minzfrische" data-ru="Мятная свежесть">Mentolová svěžest</div><div class="menu-item-desc" data-cs="Dvojitá máta, ledové jablko" data-en="Double mint, ice apple" data-de="Doppelminze, Eisapfel" data-ru="Двойная мята, ледяное яблоко">Dvojitá máta, ledové jablko</div></div><div class="menu-item-price">250 Kč</div></div>
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name" data-cs="Exotický sen" data-en="Exotic Dream" data-de="Exotischer Traum" data-ru="Экзотическая мечта">Exotický sen</div><div class="menu-item-desc" data-cs="Kokos, ananas, vanilka" data-en="Coconut, pineapple, vanilla" data-de="Kokos, Ananas, Vanille" data-ru="Кокос, ананас, ваниль">Kokos, ananas, vanilka</div></div><div class="menu-item-price">280 Kč</div></div>
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name" data-cs="Orientální kouř" data-en="Oriental Smoke" data-de="Orientalischer Rauch" data-ru="Восточный дым">Orientální kouř</div><div class="menu-item-desc" data-cs="Tabák s medem a kořením" data-en="Tobacco with honey and spices" data-de="Tabak mit Honig und Gewürzen" data-ru="Табак с мёдом и специями">Tabák s medem a kořením</div></div><div class="menu-item-price">300 Kč</div></div>
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name" data-cs="Citrusová bouře" data-en="Citrus Storm" data-de="Zitrusstorm" data-ru="Цитрусовая буря">Citrusová bouře</div><div class="menu-item-desc" data-cs="Citron, grep, pomeranč, ledová tráva" data-en="Lemon, grapefruit, orange, ice grass" data-de="Zitrone, Grapefruit, Orange, Eisgras" data-ru="Лимон, грейпфрут, апельсин, ледяная трава">Citron, grep, pomeranč, ledová tráva</div></div><div class="menu-item-price">270 Kč</div></div>
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name" data-cs="Lesní jahody" data-en="Forest Strawberries" data-de="Walderdbeeren" data-ru="Лесная клубника">Lesní jahody</div><div class="menu-item-desc" data-cs="Jahoda, lesní ovoce, vanilka" data-en="Strawberry, forest fruit, vanilla" data-de="Erdbeere, Waldfrüchte, Vanille" data-ru="Клубника, лесные ягоды, ваниль">Jahoda, lesní ovoce, vanilka</div></div><div class="menu-item-price">260 Kč</div></div>
+    </div>
+  </div>
+
+  <div class="menu-panel" id="panel-cocktails">
+    <div class="menu-items">
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name" data-cs="Duck Sour" data-en="Duck Sour" data-de="Duck Sour" data-ru="Duck Sour">Duck Sour</div><div class="menu-item-desc" data-cs="Bourbon, citron, cukrový sirup, bílek" data-en="Bourbon, lemon, sugar syrup, egg white" data-de="Bourbon, Zitrone, Zuckersirup, Eiweiß" data-ru="Бурбон, лимон, сахарный сироп, яичный белок">Bourbon, citron, cukrový sirup, bílek</div></div><div class="menu-item-price">180 Kč</div></div>
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name" data-cs="Smoke & Gold" data-en="Smoke & Gold" data-de="Smoke & Gold" data-ru="Smoke & Gold">Smoke & Gold</div><div class="menu-item-desc" data-cs="Whisky, med, zázvor, citrus" data-en="Whisky, honey, ginger, citrus" data-de="Whisky, Honig, Ingwer, Zitrus" data-ru="Виски, мёд, имбирь, цитрус">Whisky, med, zázvor, citrus</div></div><div class="menu-item-price">190 Kč</div></div>
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name" data-cs="Prague Mule" data-en="Prague Mule" data-de="Prague Mule" data-ru="Prague Mule">Prague Mule</div><div class="menu-item-desc" data-cs="Vodka, zázvorové pivo, limetka, máta" data-en="Vodka, ginger beer, lime, mint" data-de="Vodka, Ingwerbier, Limette, Minze" data-ru="Водка, имбирное пиво, лайм, мята">Vodka, zázvorové pivo, limetka, máta</div></div><div class="menu-item-price">160 Kč</div></div>
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name" data-cs="Golden Velvet" data-en="Golden Velvet" data-de="Golden Velvet" data-ru="Golden Velvet">Golden Velvet</div><div class="menu-item-desc" data-cs="Rum, maracuja, ananas, kokosový krém" data-en="Rum, passion fruit, pineapple, coconut cream" data-de="Rum, Maracuja, Ananas, Kokosnusscreme" data-ru="Ром, маракуйя, ананас, кокосовые сливки">Rum, maracuja, ananas, kokosový krém</div></div><div class="menu-item-price">175 Kč</div></div>
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name" data-cs="Violet Duck" data-en="Violet Duck" data-de="Violet Duck" data-ru="Violet Duck">Violet Duck</div><div class="menu-item-desc" data-cs="Gin, fialový sirup, tonic, citron" data-en="Gin, violet syrup, tonic, lemon" data-de="Gin, Veilchensirup, Tonic, Zitrone" data-ru="Джин, фиолетовый сироп, тоник, лимон">Gin, fialový sirup, tonic, citron</div></div><div class="menu-item-price">165 Kč</div></div>
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name" data-cs="Negroni Duck" data-en="Negroni Duck" data-de="Negroni Duck" data-ru="Negroni Duck">Negroni Duck</div><div class="menu-item-desc" data-cs="Gin, Campari, sladké vermouth, pomeranč" data-en="Gin, Campari, sweet vermouth, orange" data-de="Gin, Campari, süßer Wermut, Orange" data-ru="Джин, Campari, сладкий вермут, апельсин">Gin, Campari, sladké vermouth, pomeranč</div></div><div class="menu-item-price">185 Kč</div></div>
+    </div>
+  </div>
+
+  <div class="menu-panel" id="panel-drinks">
+    <div class="menu-items">
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name" data-cs="Craft pivo" data-en="Craft Beer" data-de="Craft Bier" data-ru="Крафтовое пиво">Craft pivo</div><div class="menu-item-desc" data-cs="Výběr z domácích i zahraničních pivovarů" data-en="Selection from local and international breweries" data-de="Auswahl aus lokalen und internationalen Brauereien" data-ru="Выбор от местных и международных пивоварен">Výběr z domácích i zahraničních pivovarů</div></div><div class="menu-item-price">od 60 Kč</div></div>
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name" data-cs="Víno" data-en="Wine" data-de="Wein" data-ru="Вино">Víno</div><div class="menu-item-desc" data-cs="Bílé, červené, růžové — sklenka i láhev" data-en="White, red, rosé — glass or bottle" data-de="Weiß, Rot, Rosé — Glas oder Flasche" data-ru="Белое, красное, розовое — бокал или бутылка">Bílé, červené, růžové — sklenka i láhev</div></div><div class="menu-item-price">od 80 Kč</div></div>
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name" data-cs="Nealko nápoje" data-en="Soft Drinks" data-de="Alkoholfrei" data-ru="Безалкогольные напитки">Nealko nápoje</div><div class="menu-item-desc" data-cs="Džusy, limonády, voda, ledový čaj" data-en="Juices, sodas, water, iced tea" data-de="Säfte, Limonaden, Wasser, Eistee" data-ru="Соки, лимонады, вода, холодный чай">Džusy, limonády, voda, ledový čaj</div></div><div class="menu-item-price">od 40 Kč</div></div>
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name" data-cs="Horké nápoje" data-en="Hot Drinks" data-de="Heiße Getränke" data-ru="Горячие напитки">Horké nápoje</div><div class="menu-item-desc" data-cs="Káva, čaj, horká čokoláda" data-en="Coffee, tea, hot chocolate" data-de="Kaffee, Tee, heiße Schokolade" data-ru="Кофе, чай, горячий шоколад">Káva, čaj, horká čokoláda</div></div><div class="menu-item-price">od 50 Kč</div></div>
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name" data-cs="Prosecco & šumivé" data-en="Prosecco & Sparkling" data-de="Prosecco & Sekt" data-ru="Просекко и игристое">Prosecco & šumivé</div><div class="menu-item-desc" data-cs="Ideální k oslavám a karaoke večerům" data-en="Perfect for celebrations and karaoke evenings" data-de="Ideal für Feiern und Karaoke-Abende" data-ru="Идеально для праздников и karaoke-вечеров">Ideální k oslavám a karaoke večerům</div></div><div class="menu-item-price">od 120 Kč</div></div>
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name" data-cs="Shots & Shots" data-en="Shots" data-de="Shots" data-ru="Шоты">Shots & Shots</div><div class="menu-item-desc" data-cs="Výběr klasických a autorských shotů" data-en="Selection of classic and signature shots" data-de="Auswahl klassischer und eigener Shots" data-ru="Выбор классических и авторских шотов">Výběr klasických a autorských shotů</div></div><div class="menu-item-price">od 55 Kč</div></div>
+    </div>
+  </div>
+
+  <div class="menu-panel" id="panel-food">
+    <div class="menu-items">
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name" data-cs="Prkénko plodů moře" data-en="Seafood Platter" data-de="Meeresfrüchtebrett" data-ru="Морепродукты на доске">Prkénko plodů moře</div><div class="menu-item-desc" data-cs="Krevety, kalamáry, omáčky, citron" data-en="Shrimps, calamari, sauces, lemon" data-de="Garnelen, Calamari, Saucen, Zitrone" data-ru="Креветки, кальмары, соусы, лимон">Krevety, kalamáry, omáčky, citron</div></div><div class="menu-item-price">280 Kč</div></div>
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name" data-cs="Sýrové prkénko" data-en="Cheese Board" data-de="Käsebrett" data-ru="Сырная доска">Sýrové prkénko</div><div class="menu-item-desc" data-cs="Výběr sýrů, hrozny, med, ořechy" data-en="Selection of cheeses, grapes, honey, nuts" data-de="Käseauswahl, Trauben, Honig, Nüsse" data-ru="Выбор сыров, виноград, мёд, орехи">Výběr sýrů, hrozny, med, ořechy</div></div><div class="menu-item-price">220 Kč</div></div>
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name" data-cs="Bruschetta" data-en="Bruschetta" data-de="Bruschetta" data-ru="Брускетта">Bruschetta</div><div class="menu-item-desc" data-cs="Opečený toust, rajčata, bazalka, olivový olej" data-en="Toasted bread, tomatoes, basil, olive oil" data-de="Geröstetes Brot, Tomaten, Basilikum, Olivenöl" data-ru="Тост, помидоры, базилик, оливковое масло">Opečený toust, rajčata, bazalka</div></div><div class="menu-item-price">120 Kč</div></div>
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name" data-cs="Finger food mix" data-en="Finger Food Mix" data-de="Finger Food Mix" data-ru="Закуски микс">Finger food mix</div><div class="menu-item-desc" data-cs="Mini sendviče, hranolky, omáčky" data-en="Mini sandwiches, fries, sauces" data-de="Mini-Sandwiches, Pommes, Saucen" data-ru="Мини-сэндвичи, картофель фри, соусы">Mini sendviče, hranolky, omáčky</div></div><div class="menu-item-price">150 Kč</div></div>
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name" data-cs="Dezertní talíř" data-en="Dessert Plate" data-de="Dessertteller" data-ru="Десертная тарелка">Dezertní talíř</div><div class="menu-item-desc" data-cs="Tiramisu, cheesecake, čokoládové pralinky" data-en="Tiramisu, cheesecake, chocolate pralines" data-de="Tiramisu, Käsekuchen, Schokoladenpralinen" data-ru="Тирамису, чизкейк, шоколадные конфеты">Tiramisu, cheesecake, čokoládové pralinky</div></div><div class="menu-item-price">130 Kč</div></div>
+      <div class="menu-item"><div class="menu-item-info"><div class="menu-item-name" data-cs="Ovoce & Jahody" data-en="Fruit & Strawberries" data-de="Obst & Erdbeeren" data-ru="Фрукты и клубника">Ovoce & Jahody</div><div class="menu-item-desc" data-cs="Sezónní ovoce, šlehačka, máta" data-en="Seasonal fruit, whipped cream, mint" data-de="Saisonales Obst, Schlagsahne, Minze" data-ru="Сезонные фрукты, взбитые сливки, мята">Sezónní ovoce, šlehačka, máta</div></div><div class="menu-item-price">100 Kč</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="sep"></div>
+
+<!-- CONTACT + MAP -->
+<section id="contact">
+  <div class="contact-grid">
+    <div class="contact-info reveal-left">
+      <div>
+        <div class="section-label" data-cs="Kontakt" data-en="Contact" data-de="Kontakt" data-ru="Контакт">Kontakt</div>
+        <h2 class="section-title" data-cs="Navštivte nás" data-en="Visit us" data-de="Besuchen Sie uns" data-ru="Посетите нас">Navštivte<br>nás</h2>
+      </div>
+
+      <div class="contact-item">
+        <div class="contact-item-label" data-cs="Adresa" data-en="Address" data-de="Adresse" data-ru="Адрес">Adresa</div>
+        <div class="contact-item-value">Václavské náměstí / okolí<br>Praha 1, Česká republika</div>
+      </div>
+
+      <div class="contact-item">
+        <div class="contact-item-label" data-cs="Otevírací doba" data-en="Opening hours" data-de="Öffnungszeiten" data-ru="Часы работы">Otevírací doba</div>
+        <div class="hours-grid">
+          <span class="hours-day" data-cs="Po–Čt" data-en="Mon–Thu" data-de="Mo–Do" data-ru="Пн–Чт">Po–Čt</span><span class="hours-time">12:00 – 00:00</span>
+          <span class="hours-day hours-today" data-cs="Pá–So" data-en="Fri–Sat" data-de="Fr–Sa" data-ru="Пт–Сб">Pá–So</span><span class="hours-time hours-today">12:00 – 02:00</span>
+          <span class="hours-day" data-cs="Neděle" data-en="Sunday" data-de="Sonntag" data-ru="Воскресенье">Neděle</span><span class="hours-time">12:00 – 00:00</span>
+        </div>
+      </div>
+
+      <div class="contact-item">
+        <div class="contact-item-label" data-cs="Hodnocení" data-en="Rating" data-de="Bewertung" data-ru="Рейтинг">Hodnocení</div>
+        <div class="contact-item-value">★★★★★ 4.6 / 5 <span style="color:var(--text-dim);font-size:13px">(124+ recenzí)</span></div>
+      </div>
+
+      <div class="contact-item">
+        <div class="contact-item-label" data-cs="Cena na osobu" data-en="Price per person" data-de="Preis pro Person" data-ru="Цена на человека">Cena na osobu</div>
+        <div class="contact-item-value">200 – 300 Kč</div>
+      </div>
+
+      <div class="contact-item">
+        <div class="contact-item-label" data-cs="Kde nás najdete" data-en="Find us on" data-de="Finden Sie uns auf" data-ru="Найдите нас на">Kde nás najdete</div>
+        <div class="contact-item-value">
+          <a href="https://www.google.com/maps/place/BarDUCK+Hookah+Lounge+Bar%26Karaoke/" target="_blank" rel="noopener" style="color:var(--gold);text-decoration:none;font-size:14px;" data-cs="→ Otevřít v Google Maps" data-en="→ Open in Google Maps" data-de="→ In Google Maps öffnen" data-ru="→ Открыть в Google Maps">→ Otevřít v Google Maps</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="map-container reveal-right">
+      <iframe
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2560.0!2d14.435363!3d50.0787498!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x470b95f394db6fcf%3A0xfe3a07e2c27c8153!2sBarDUCK%20Hookah%20Lounge%20Bar%26Karaoke!5e0!3m2!1scs!2scz!4v1"
+        allowfullscreen=""
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        title="BarDUCK location">
+      </iframe>
+      <div class="map-overlay">
+        <div class="map-overlay-name">BarDUCK</div>
+        <div class="map-overlay-addr">Praha 1 · Hookah & Karaoke</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">BarDUCK</div>
+  <div class="footer-copy" data-cs="© 2024 BarDUCK Hookah Lounge Bar & Karaoke. Praha." data-en="© 2024 BarDUCK Hookah Lounge Bar & Karaoke. Prague." data-de="© 2024 BarDUCK Hookah Lounge Bar & Karaoke. Prag." data-ru="© 2024 BarDUCK Hookah Lounge Bar & Karaoke. Прага.">© 2024 BarDUCK Hookah Lounge Bar & Karaoke. Praha.</div>
+  <div class="footer-links">
+    <a href="#hero" data-cs="Nahoru" data-en="Top" data-de="Oben" data-ru="Вверх">Nahoru</a>
+    <a href="#menu" data-cs="Menu" data-en="Menu" data-de="Menü" data-ru="Меню">Menu</a>
+    <a href="#contact" data-cs="Kontakt" data-en="Contact" data-de="Kontakt" data-ru="Kontakt">Kontakt</a>
+  </div>
+</footer>
+
+<script>
+// ===== LOADER =====
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hidden');
+  }, 2600);
+});
+
+// ===== SMOKE PARTICLES =====
+const smokeContainer = document.getElementById('smokeContainer');
+for (let i = 0; i < 12; i++) {
+  const s = document.createElement('div');
+  s.className = 'smoke';
+  const size = 150 + Math.random() * 300;
+  s.style.cssText = `
+    width:${size}px;height:${size}px;
+    left:${Math.random()*100}%;
+    animation-duration:${12+Math.random()*18}s;
+    animation-delay:${-Math.random()*20}s;
+    opacity:${0.3+Math.random()*0.4};
+  `;
+  smokeContainer.appendChild(s);
+}
+
+// ===== CUSTOM CURSOR =====
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mouseX = 0, mouseY = 0;
+let ringX = 0, ringY = 0;
+
+document.addEventListener('mousemove', (e) => {
+  mouseX = e.clientX; mouseY = e.clientY;
+  cursor.style.left = mouseX + 'px';
+  cursor.style.top = mouseY + 'px';
+});
+
+function animateRing() {
+  ringX += (mouseX - ringX) * 0.12;
+  ringY += (mouseY - ringY) * 0.12;
+  ring.style.left = ringX + 'px';
+  ring.style.top = ringY + 'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+
+document.querySelectorAll('a, button, .adv-card, .service-card, .menu-item, .stat-item').forEach(el => {
+  el.addEventListener('mouseenter', () => { cursor.classList.add('hover'); ring.classList.add('hover'); });
+  el.addEventListener('mouseleave', () => { cursor.classList.remove('hover'); ring.classList.remove('hover'); });
+});
+
+// ===== NAV SCROLL =====
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// ===== HAMBURGER =====
+const hamburger = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobileMenu');
+hamburger.addEventListener('click', () => {
+  hamburger.classList.toggle('open');
+  mobileMenu.classList.toggle('open');
+});
+mobileMenu.querySelectorAll('a').forEach(a => {
+  a.addEventListener('click', () => {
+    hamburger.classList.remove('open');
+    mobileMenu.classList.remove('open');
+  });
+});
+
+// ===== SCROLL REVEAL =====
+const revealEls = document.querySelectorAll('.reveal, .reveal-left, .reveal-right');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+}, { threshold: 0.12 });
+revealEls.forEach(el => observer.observe(el));
+
+// ===== MENU TABS =====
+document.querySelectorAll('.menu-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.menu-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.menu-panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+  });
+});
+
+// ===== LANGUAGE SWITCHER =====
+const translations = {
+  cs: {},
+  en: {},
+  de: {},
+  ru: {}
+};
+
+function switchLang(lang) {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-cs]').forEach(el => {
+    const text = el.getAttribute('data-' + lang);
+    if (text) {
+      if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+        el.placeholder = text;
+      } else {
+        el.textContent = text;
+      }
+    }
+  });
+  document.querySelectorAll('.lang-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.lang === lang);
+  });
+  // re-attach menu tab events after text change
+}
+
+document.querySelectorAll('.lang-btn').forEach(btn => {
+  btn.addEventListener('click', () => switchLang(btn.dataset.lang));
+});
+
+// Mobile lang buttons
+document.querySelectorAll('.mobile-menu .lang-btn').forEach(btn => {
+  btn.addEventListener('click', () => switchLang(btn.dataset.lang));
+});
+
+// ===== PARALLAX HERO ORBS =====
+document.addEventListener('mousemove', (e) => {
+  const x = (e.clientX / window.innerWidth - 0.5) * 30;
+  const y = (e.clientY / window.innerHeight - 0.5) * 20;
+  document.querySelectorAll('.orb').forEach((orb, i) => {
+    const factor = (i + 1) * 0.4;
+    orb.style.transform = `translate(${x * factor}px, ${y * factor}px)`;
+  });
+});
+</script>
+</body>
+</html>
